@@ -13,7 +13,7 @@ services:
     depends_on:
       coordinator:
         condition: service_healthy
-    environment: #see .env file
+    environment: #see .env file to change the variables
       PEPPER_IP:           ${PEPPER_IP}
       PEPPER_PORT:         ${PEPPER_PORT}
       COORDINATOR_URL:     http://localhost:8000
