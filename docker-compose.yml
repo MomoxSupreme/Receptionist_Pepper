@@ -38,7 +38,6 @@ services:
       TRANSCRIPTS_DIR:  /app/transcriptions
     volumes:
       - ./coordinator.py:/app/coordinator.py:ro
-      - ./transcribe.py:/app/transcribe.py:ro
       - ./transcriptions:/app/transcriptions
       - ~/.cache/whisper:/root/.cache/whisper
     healthcheck:
