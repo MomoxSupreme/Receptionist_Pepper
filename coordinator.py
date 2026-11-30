@@ -15,6 +15,7 @@ import os
 import tempfile
 import logging
 from pathlib import Path
+import asyncio
 
 import httpx
 import whisper
@@ -144,7 +145,7 @@ async def transcribe_endpoint(audio: UploadFile = File(...)):
 
     # 1. Transcription
     suffix = Path(audio.filename).suffix if audio.filename else ".wav"
-    result = transcribe(audio_bytes, suffix=suffix)
+    result = await asyncio.to_thread(transcribe, audio_bytes, suffix)
     transcript = result["text"]
     language   = result["language"]
     log.info("Transcription (%s): %s", language, transcript)
