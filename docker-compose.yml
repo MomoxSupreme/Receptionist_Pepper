@@ -1,0 +1,50 @@
+
+services:
+
+  bridge:
+    build:
+      context: .
+      dockerfile: Dockerfile.bridge
+    container_name: pepper_bridge
+    network_mode: "host"
+    stdin_open: true
+    tty: true
+    restart: unless-stopped
+    depends_on:
+      coordinator:
+        condition: service_healthy
+    environment: #see .env file to change the variables
+      PEPPER_IP:           ${PEPPER_IP}
+      PEPPER_PORT:         ${PEPPER_PORT}
+      COORDINATOR_URL:     http://localhost:8000
+      RECORD_DURATION_SEC: ${RECORD_DURATION_SEC}
+    volumes: 
+      - ./bridge.py:/app/bridge.py:ro 
+    command: python2.7 /app/bridge.py --ip ${PEPPER_IP}
+
+  coordinator:
+    build:
+      context: .
+      dockerfile: Dockerfile.coordinator
+    container_name: pepper_coordinator
+    restart: unless-stopped
+    ports:
+      - "8000:8000" #feel free to change if needed
+    environment:
+      WHISPER_MODEL:    ${WHISPER_MODEL}
+      OLLAMA_URL:       ${OLLAMA_URL}
+      OLLAMA_MODEL:     ${OLLAMA_MODEL}
+      AI_ENABLED:       ${AI_ENABLED}
+      TRANSCRIPTS_DIR:  /app/transcriptions
+    volumes:
+      - ./coordinator.py:/app/coordinator.py:ro
+      - ./transcriptions:/app/transcriptions
+      - ~/.cache/whisper:/root/.cache/whisper
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout:  5s
+      retries:  5
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+

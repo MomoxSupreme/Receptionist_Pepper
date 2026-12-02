@@ -1,0 +1,39 @@
+FROM ubuntu:16.04
+
+RUN apt-get update && apt-get install -y \
+    python2.7 \
+    libpcre3 \
+    libpcre3-dev \
+    openssh-client \
+    curl \
+    libffi-dev \
+    libssl-dev \
+    python2.7-dev \
+    gcc \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN curl -sSL https://bootstrap.pypa.io/pip/2.7/get-pip.py -o /tmp/get-pip.py && \
+    python2.7 /tmp/get-pip.py "pip==20.3.4" && \
+    rm /tmp/get-pip.py
+
+RUN pip install \
+    "six==1.16.0" \
+    "pynacl==1.3.0" \
+    "bcrypt==3.1.7" \
+    "cryptography==2.9.2" \
+    "paramiko==2.7.2" \
+    "requests==2.27.1" \
+    "numpy==1.16.6"
+
+RUN mkdir -p /opt/naoqi
+
+COPY ./pynaoqi /opt/naoqi/pynaoqi
+
+ENV PYTHONPATH=${PYTHONPATH}:/opt/naoqi/pynaoqi/lib/python2.7/site-packages
+
+#allow some some old ssh protocols
+RUN mkdir -p ~/.ssh && printf "Host *\n    KexAlgorithms +diffie-hellman-group1-sha1\n    HostKeyAlgorithms +ssh-rsa\n    Ciphers +aes128-cbc\n    StrictHostKeyChecking no\n" > ~/.ssh/config
+
+WORKDIR /app
+
+CMD ["python2.7"]
